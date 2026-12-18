@@ -23,6 +23,14 @@ struct Signal {
         });
     }
     
+    template<typename T_TimePoint, typename T_Cond>
+    void wait_until(std::unique_lock<std::mutex>& lock, T_TimePoint deadline, T_Cond cond) {
+        _cv.wait_until(lock, deadline, [&] {
+            if (_stop) throw Stop();
+            return cond();
+        });
+    }
+    
     template<typename T_Cond>
     auto wait(T_Cond cond) {
         auto l = std::unique_lock(_lock);
@@ -34,6 +42,13 @@ struct Signal {
     auto wait_for(T_Duration dur, T_Cond cond) {
         auto l = std::unique_lock(_lock);
         wait_for(l, dur, cond);
+        return l;
+    }
+    
+    template<typename T_TimePoint, typename T_Cond>
+    auto wait_until(T_TimePoint deadline, T_Cond cond) {
+        auto l = std::unique_lock(_lock);
+        wait_until(l, deadline, cond);
         return l;
     }
     
