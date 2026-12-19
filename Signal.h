@@ -16,7 +16,7 @@ struct Signal {
     }
     
     template<typename T_Duration, typename T_Cond>
-    void wait_for(std::unique_lock<std::mutex>& lock, T_Duration dur, T_Cond cond) {
+    void waitFor(std::unique_lock<std::mutex>& lock, T_Duration dur, T_Cond cond) {
         _cv.wait_for(lock, dur, [&] {
             if (_stop) throw Stop();
             return cond();
@@ -24,7 +24,7 @@ struct Signal {
     }
     
     template<typename T_TimePoint, typename T_Cond>
-    void wait_until(std::unique_lock<std::mutex>& lock, T_TimePoint deadline, T_Cond cond) {
+    void waitUntil(std::unique_lock<std::mutex>& lock, T_TimePoint deadline, T_Cond cond) {
         _cv.wait_until(lock, deadline, [&] {
             if (_stop) throw Stop();
             return cond();
@@ -39,17 +39,39 @@ struct Signal {
     }
     
     template<typename T_Duration, typename T_Cond>
-    auto wait_for(T_Duration dur, T_Cond cond) {
+    auto waitFor(T_Duration dur, T_Cond cond) {
         auto l = std::unique_lock(_lock);
-        wait_for(l, dur, cond);
+        waitFor(l, dur, cond);
         return l;
     }
     
     template<typename T_TimePoint, typename T_Cond>
-    auto wait_until(T_TimePoint deadline, T_Cond cond) {
+    auto waitUntil(T_TimePoint deadline, T_Cond cond) {
         auto l = std::unique_lock(_lock);
-        wait_until(l, deadline, cond);
+        waitUntil(l, deadline, cond);
         return l;
+    }
+    
+    template<typename T_Duration>
+    void sleepFor(std::unique_lock<std::mutex>& lock, T_Duration dur) {
+        waitFor(lock, dur, [] { return false; });
+    }
+    
+    template<typename T_TimePoint>
+    void sleepUntil(std::unique_lock<std::mutex>& lock, T_TimePoint deadline) {
+        waitUntil(lock, deadline, [] { return false; });
+    }
+    
+    template<typename T_Duration>
+    void sleepFor(T_Duration dur) {
+        auto l = std::unique_lock(_lock);
+        sleepFor(l, dur);
+    }
+    
+    template<typename T_TimePoint>
+    void sleepUntil(T_TimePoint deadline) {
+        auto l = std::unique_lock(_lock);
+        sleepUntil(l, deadline);
     }
     
     std::unique_lock<std::mutex> lock() {
