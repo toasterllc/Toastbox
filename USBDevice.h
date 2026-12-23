@@ -446,8 +446,8 @@ struct USBDevice {
         IOUSBDevRequest usbReq = {
             .bmRequestType      = USBmakebmRequestType(kUSBOut, kUSBVendor, kUSBDevice),
             .bRequest           = req,
-            .pData              = (void*)data,
             .wLength            = (uint16_t)len,
+            .pData              = (void*)data,
         };
         
         IOReturn ior = iokitExec<&IOUSBDeviceInterface::DeviceRequest>(&usbReq);
